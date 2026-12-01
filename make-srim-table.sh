@@ -10,7 +10,7 @@
 #
 # Args:
 #   --ion AEl    ion in "AEl" notation, e.g. 87Rb (A=87, El=Rb)
-#   --gas NAME   fill gas: 4He | 3He | Ar | CF4 | CH4 | P10 | iC4H10
+#   --gas NAME   fill gas: 4He | 3He | Ar | CF4 | CH4 | P10 | iC4H10 | HeCO2_10
 #   --pressure   gas pressure [Torr]
 #   --temp       gas temperature [K]   (default 293)
 #   --out FILE   output .srim path (parent dirs created)
@@ -91,7 +91,15 @@ case "$GAS" in
     GAS_M=$(awk 'BEGIN{printf "%.5g", 4*12.011 + 10*1.008}')
     GAS_ELEMS=('6   "Carbon"                 4             12.011'
                '1   "Hydrogen"               10            1.008') ;;
-  *) echo "make-srim-table: unsupported gas '$GAS' (4He,3He,Ar,CF4,CH4,P10,iC4H10)" >&2; exit 2 ;;
+  HeCO2_10)
+    # 90% 4He + 10% CO2 by volume (mole fraction == volume fraction, ideal
+    # gas). No compound correction, as for P10: plain Bragg additivity, which
+    # is also what catima does for the same mixture in Remix-MUSIC-Sim.
+    GAS_M=$(awk 'BEGIN{printf "%.5g", 0.9*4.003 + 0.1*(12.011 + 2*15.999)}')
+    GAS_ELEMS=('2    "Helium"                 9             4.003'
+               '6    "Carbon"                 1             12.011'
+               '8    "Oxygen"                 2             15.999') ;;
+  *) echo "make-srim-table: unsupported gas '$GAS' (4He,3He,Ar,CF4,CH4,P10,iC4H10,HeCO2_10)" >&2; exit 2 ;;
 esac
 NUMELEM=${#GAS_ELEMS[@]}
 
